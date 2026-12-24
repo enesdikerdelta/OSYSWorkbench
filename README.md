@@ -47,12 +47,12 @@ Pushing `main` updates the source. A new installer appears on Releases only afte
 4. Tag that commit and push the tag:
 
 ```powershell
-git tag v1.0.2
+git tag v1.0.3
 git push origin main
-git push origin v1.0.2
+git push origin v1.0.3
 ```
 
-GitHub Actions builds `OSYSWorkbench-win-Setup.exe` and uploads it to that release. The tag `v1.0.0` points at the first empty commit and is not an installer release.
+GitHub Actions builds `OSYSWorkbench-win-Setup.exe` and uploads it to that release. The first installer release is `v1.0.2`.
 
 ## Settings
 
