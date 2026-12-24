@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OSYSWorkbench.App/OSYSWorkbench.App.csproj" />
+    <Project Path="src/OSYSWorkbench.Core/OSYSWorkbench.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OSYSWorkbench.Core.Tests/OSYSWorkbench.Core.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,41 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>OSYSWorkbench</AssemblyName>
+    <RootNamespace>OSYSWorkbench.App</RootNamespace>
+    <ApplicationIcon>Assets\OSYSWorkbench.ico</ApplicationIcon>
+    <Version>1.0.1</Version>
+    <StartupObject>OSYSWorkbench.App.App</StartupObject>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Remove="App.xaml" />
+    <Page Include="App.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OSYSWorkbench.Core\OSYSWorkbench.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Fonts\Fraunces.ttf" />
+    <Resource Include="Fonts\Outfit-Regular.ttf" />
+    <Resource Include="Fonts\Outfit-Medium.ttf" />
+    <Resource Include="Fonts\Outfit-SemiBold.ttf" />
+    <Resource Include="Fonts\JetBrainsMono-Regular.ttf" />
+    <Resource Include="Fonts\JetBrainsMono-Medium.ttf" />
+    <Resource Include="Assets\OSYSWorkbench.ico" />
+    <Resource Include="Assets\mark.png" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,325 @@
+﻿<Window x:Class="OSYSWorkbench.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OSYSWorkbench"
+        Width="1280"
+        Height="800"
+        MinWidth="1040"
+        MinHeight="680"
+        Background="{StaticResource InkBrush}"
+        FontFamily="Segoe UI"
+        FontSize="13"
+        Foreground="{StaticResource IvoryBrush}"
+        Icon="Assets/OSYSWorkbench.ico"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="LogRow" Height="180" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="12,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button x:Name="UpdateButton" Style="{StaticResource LampButton}" Margin="0,0,8,0" Visibility="Collapsed" Click="UpdateButton_Click" />
+                    <Button Content="Changes" Style="{StaticResource QuietButton}" Margin="0,0,6,0" Click="ShowChanges_Click" />
+                    <Button Content="Settings" Style="{StaticResource QuietButton}" Margin="0,0,6,0" Click="ShowSettings_Click" />
+                    <Button Content="Log" Style="{StaticResource QuietButton}" Click="ToggleLog_Click" />
+                </StackPanel>
+                <TextBlock Text="OSYSWorkbench" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+            <DockPanel>
+                <TextBlock x:Name="PhaseText" Text="READY" FontWeight="SemiBold" Foreground="{StaticResource LampBrush}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                <TextBlock x:Name="StatusText" Text="Select a repository." Foreground="{StaticResource DustBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="10">
+            <Grid x:Name="FirstLaunchPanel" Visibility="Collapsed">
+                <Border Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="24" MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <StackPanel>
+                        <TextBlock Text="Repositories folder" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="Choose the folder that already holds the Git working trees. OSYSWorkbench reads those local checkouts and does not ask for Git credentials."
+                                   Foreground="{StaticResource DustBrush}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                        <Button Content="Choose folder" Style="{StaticResource LampButton}" HorizontalAlignment="Left" Click="ChooseFolder_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <Grid x:Name="WorkspacePanel" Visibility="Collapsed">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="260" />
+                    <ColumnDefinition Width="10" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="12,10,8,8">
+                            <Button DockPanel.Dock="Right" Content="Refresh" Style="{StaticResource GhostButton}" Click="Refresh_Click" />
+                            <TextBlock Text="Repositories" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl x:Name="RepositoryList" Margin="8,0,8,8">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Click="Repository_Click" Tag="{Binding}" AutomationProperties.Name="{Binding Name}" Background="Transparent" BorderThickness="0" Padding="0" Margin="0,0,0,4" Cursor="Hand" HorizontalContentAlignment="Stretch">
+                                            <Button.Template>
+                                                <ControlTemplate TargetType="Button">
+                                                    <Border x:Name="Row" Background="{Binding RowBackground}" BorderBrush="{Binding RowBorder}" BorderThickness="1" CornerRadius="4" Padding="10,8">
+                                                        <ContentPresenter />
+                                                    </Border>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True">
+                                                            <Setter TargetName="Row" Property="Background" Value="{StaticResource RaisedBrush}" />
+                                                        </Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Button.Template>
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{StaticResource IvoryBrush}" />
+                                                <TextBlock Text="{Binding Meta}" Foreground="{StaticResource DustBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Column="2" Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="12">
+                    <Grid>
+                        <StackPanel x:Name="EmptyStage" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="Select a repository on the left." FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock Text="Commits, project reasons, and the build action will appear here."
+                                       Foreground="{StaticResource DustBrush}" Margin="0,6,0,0" HorizontalAlignment="Center" />
+                        </StackPanel>
+
+                        <Grid x:Name="ChangeStage" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Repository" Foreground="{StaticResource DustBrush}" FontSize="12" />
+                                    <TextBlock x:Name="RepositoryTitle" FontSize="16" FontWeight="SemiBold" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                        <StackPanel Margin="0,0,20,0">
+                                            <TextBlock Text="Last build" Foreground="{StaticResource DustBrush}" FontSize="12" />
+                                            <TextBlock x:Name="LastBuiltText" FontFamily="{StaticResource MonoFont}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock Text="Current commit" Foreground="{StaticResource DustBrush}" FontSize="12" />
+                                            <TextBlock x:Name="HeadText" FontFamily="{StaticResource MonoFont}" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <TextBlock x:Name="StageMessage" Foreground="{StaticResource DustBrush}" Margin="0,6,0,0" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Grid.Row="1" Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="1.2*" />
+                                </Grid.ColumnDefinitions>
+                                <Border Background="{StaticResource InkBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Top" Text="Commits since last build" FontWeight="SemiBold" Margin="0,0,0,8" />
+                                        <ListBox x:Name="CommitList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <StackPanel Margin="0,0,0,8">
+                                                        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                                        <TextBlock Foreground="{StaticResource DustBrush}" FontSize="12">
+                                                            <Run Text="{Binding Sha}" FontFamily="Consolas" />
+                                                            <Run Text="  " />
+                                                            <Run Text="{Binding When}" />
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </DockPanel>
+                                </Border>
+                                <Border Grid.Column="2" Background="{StaticResource InkBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="10">
+                                    <DockPanel>
+                                        <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                                            <TextBlock Text="Projects" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <TextBlock Text="Double-click a row to open its last log" Foreground="{StaticResource DustBrush}" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                        </Grid>
+                                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                                            <Button x:Name="FilterAllButton" Content="All" Style="{StaticResource QuietButton}" Margin="0,0,6,0" Click="FilterAll_Click" />
+                                            <Button x:Name="FilterBuildButton" Content="To build" Style="{StaticResource QuietButton}" Margin="0,0,6,0" Click="FilterBuild_Click" />
+                                            <Button x:Name="FilterFailedButton" Content="Failed" Style="{StaticResource QuietButton}" Click="FilterFailed_Click" />
+                                        </StackPanel>
+                                        <Border DockPanel.Dock="Bottom" Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,8,0,0" MinHeight="88" MaxHeight="168">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Top" Text="Dependency graph" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                    <ItemsControl x:Name="GraphList">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <TextBlock Text="{Binding}" FontFamily="{StaticResource MonoFont}" FontSize="12" Margin="0,0,0,2" TextWrapping="Wrap" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                            </DockPanel>
+                                        </Border>
+                                        <ListBox x:Name="ProjectList" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" MouseDoubleClick="ProjectList_MouseDoubleClick" SelectionChanged="ProjectList_SelectionChanged">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border BorderBrush="{Binding Rail}" BorderThickness="3,0,0,0" Padding="8,5" Margin="0,0,0,3" Background="{StaticResource PlateBrush}">
+                                                        <DockPanel>
+                                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Reason}" Foreground="{Binding NameBrush}" FontSize="12" VerticalAlignment="Center" />
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Name}" Foreground="{Binding NameBrush}" />
+                                                                <TextBlock Text="{Binding Solution}" Foreground="{StaticResource DustBrush}" FontSize="12" />
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </DockPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+
+                        <Grid x:Name="SettingsStage" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" ClipToBounds="True">
+                            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+                                <TextBlock Text="Settings" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,4" />
+                                <TextBlock Text="Paths and build options used by this install." Foreground="{StaticResource DustBrush}" Margin="0,0,0,10" />
+
+                                <TextBlock Text="Repositories folder" Foreground="{StaticResource DustBrush}" Margin="0,0,0,4" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="Browse" Style="{StaticResource QuietButton}" Margin="8,0,0,0" Click="ChooseFolder_Click" />
+                                    <TextBox x:Name="RepositoriesFolderBox" />
+                                </DockPanel>
+
+                                <TextBlock Text="Client bin" Foreground="{StaticResource DustBrush}" Margin="0,0,0,4" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="Browse" Style="{StaticResource QuietButton}" Margin="8,0,0,0" Click="BrowseClient_Click" />
+                                    <TextBox x:Name="ClientBinBox" />
+                                </DockPanel>
+
+                                <TextBlock Text="Server bin" Foreground="{StaticResource DustBrush}" Margin="0,0,0,4" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="Browse" Style="{StaticResource QuietButton}" Margin="8,0,0,0" Click="BrowseServer_Click" />
+                                    <TextBox x:Name="ServerBinBox" />
+                                </DockPanel>
+
+                                <TextBlock Text="Artifact folder" Foreground="{StaticResource DustBrush}" Margin="0,0,0,4" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="Browse" Style="{StaticResource QuietButton}" Margin="8,0,0,0" Click="BrowseArtifacts_Click" />
+                                    <TextBox x:Name="ArtifactFolderBox" />
+                                </DockPanel>
+
+                                <TextBlock Text="MSBuild path" Foreground="{StaticResource DustBrush}" Margin="0,0,0,4" />
+                                <TextBlock Text="Leave empty to find Visual Studio MSBuild automatically." Foreground="{StaticResource DustBrush}" FontSize="12" Margin="0,0,0,4" />
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Content="Browse" Style="{StaticResource QuietButton}" Margin="8,0,0,0" Click="BrowseMsBuild_Click" />
+                                    <TextBox x:Name="MsBuildPathBox" />
+                                </DockPanel>
+
+                                <TextBlock Text="Default configuration" Foreground="{StaticResource DustBrush}" Margin="0,0,0,4" />
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                    <Button x:Name="DefaultReleaseButton" Content="Release" Style="{StaticResource QuietButton}" Margin="0,0,6,0" Click="DefaultRelease_Click" />
+                                    <Button x:Name="DefaultDebugButton" Content="Debug" Style="{StaticResource QuietButton}" Click="DefaultDebug_Click" />
+                                </StackPanel>
+
+                                <TextBlock Text="Branch refresh seconds" Foreground="{StaticResource DustBrush}" Margin="0,0,0,4" />
+                                <TextBox x:Name="RefreshSecondsBox" Width="80" HorizontalAlignment="Left" Margin="0,0,0,8" />
+
+                                <CheckBox x:Name="WatchBranchBox" Content="Follow branch changes made outside this app" />
+                                <CheckBox x:Name="OpenArtifactsBox" Content="Open the artifact folder after a successful build" />
+                            </StackPanel>
+                            </ScrollViewer>
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,12,0,0">
+                                <Button Content="Save settings" Style="{StaticResource LampButton}" Click="SaveSettings_Click" Margin="0,0,8,0" />
+                                <Button Content="Reset defaults" Style="{StaticResource QuietButton}" Click="ResetSettings_Click" Margin="0,0,8,0" />
+                                <Button Content="Open data folder" Style="{StaticResource QuietButton}" Click="OpenDataFolder_Click" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="3" Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="12,8">
+            <DockPanel>
+                <StackPanel x:Name="SincePanel" Orientation="Horizontal" DockPanel.Dock="Left" Visibility="Collapsed">
+                    <TextBlock Text="Start date" Foreground="{StaticResource DustBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBox x:Name="SinceBox" Width="180" Margin="0,0,8,0" ToolTip="yyyy-MM-dd or yyyy-MM-dd HH:mm" />
+                    <Button Content="Use this date" Style="{StaticResource QuietButton}" Click="ApplySince_Click" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <TextBlock Text="Branch" Foreground="{StaticResource DustBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox x:Name="BranchCombo"
+                              Width="240"
+                              Margin="0,0,12,0"
+                              IsTextSearchEnabled="True"
+                              MaxDropDownHeight="280"
+                              SelectionChanged="BranchCombo_SelectionChanged" />
+                    <TextBlock Text="Configuration" Foreground="{StaticResource DustBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button x:Name="DebugButton" Content="Debug" Style="{StaticResource QuietButton}" Margin="0,0,6,0" Click="Debug_Click" />
+                    <Button x:Name="ReleaseButton" Content="Release" Style="{StaticResource QuietButton}" Margin="0,0,12,0" Click="Release_Click" />
+                    <Button x:Name="StopButton" Content="Stop" Style="{StaticResource QuietButton}" Margin="0,0,6,0" IsEnabled="False" Click="Stop_Click" />
+                    <Button x:Name="BuildButton" Content="Build changes" Style="{StaticResource LampButton}" Click="Build_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <GridSplitter Grid.Row="3"
+                      x:Name="LogSplitter"
+                      Height="0"
+                      HorizontalAlignment="Stretch"
+                      Background="Transparent"
+                      Visibility="Collapsed"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext" />
+
+        <Border x:Name="LogDrawer" Grid.Row="4" Background="{StaticResource PlateBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0">
+            <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="12,6,8,6" Background="Transparent" MouseLeftButtonDown="LogHeader_MouseDown">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Content="Minimize" Style="{StaticResource GhostButton}" Click="MinimizeLog_Click" />
+                        <Button Content="Close" Style="{StaticResource GhostButton}" Click="CloseLog_Click" />
+                    </StackPanel>
+                    <TextBlock Text="Build results" VerticalAlignment="Center" FontWeight="SemiBold" />
+                </DockPanel>
+                <TextBox x:Name="LogBox"
+                         Margin="12,0,12,12"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         FontFamily="{StaticResource MonoFont}"
+                         FontSize="13"
+                         Background="{StaticResource InkBrush}"
+                         BorderThickness="0" />
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
